@@ -106,10 +106,28 @@ class Tools:
         Calculate the result of an equation.
         """
 
-        # Avoid using eval in production code
-        # https://nedbatchelder.com/blog/201206/eval_really_is_dangerous.html
+        import ast
+        import operator
+
+        # Safer equation evaluation using ast
+        def eval_math(node):
+            operators = {
+                ast.Add: operator.add, ast.Sub: operator.sub,
+                ast.Mult: operator.mul, ast.Div: operator.truediv,
+                ast.Pow: operator.pow, ast.BitXor: operator.xor,
+                ast.USub: operator.neg
+            }
+            if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+                return node.value
+            elif isinstance(node, ast.BinOp): # <left> <operator> <right>
+                return operators[type(node.op)](eval_math(node.left), eval_math(node.right))
+            elif isinstance(node, ast.UnaryOp): # <operator> <operand> e.g., -1
+                return operators[type(node.op)](eval_math(node.operand))
+            else:
+                raise TypeError(node)
+
         try:
-            result = eval(equation)
+            result = eval_math(ast.parse(equation, mode='eval').body)
             return f"{equation} = {result}"
         except Exception as e:
             print(e)
