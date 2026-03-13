@@ -1,0 +1,4 @@
+## 2024-05-14 - RCE in Tool Arguments via ast.literal_eval
+**Vulnerability:** The codebase was evaluating tool arguments coming from LLMs using `ast.literal_eval`. While safer than `eval`, `ast.literal_eval` can evaluate python expressions and is still vulnerable to malicious input that can crash the server (e.g. by feeding it deeply nested structures) or evaluate unintended expressions if the LLM output is carefully crafted.
+**Learning:** `ast.literal_eval` is not a safe substitute for `json.loads` when dealing with untrusted input, even if the input is expected to be a string representation of a Python dict.
+**Prevention:** Use `json.loads` for parsing JSON. If models output single quotes instead of double quotes, use simple string replacement or a specialized json repair library instead of python's eval functions.
