@@ -4272,13 +4272,12 @@ async def streaming_chat_response_handler(response, ctx):
                         tool_function_params = {}
                         if tool_args and tool_args.strip():
                             try:
-                                # json.loads cannot be used because some models do not produce valid JSON
-                                tool_function_params = ast.literal_eval(tool_args)
+                                tool_function_params = json.loads(tool_args)
                             except Exception as e:
                                 log.debug(e)
-                                # Fallback to JSON parsing
                                 try:
-                                    tool_function_params = json.loads(tool_args)
+                                    import json_repair
+                                    tool_function_params = json_repair.loads(tool_args)
                                 except Exception as e:
                                     log.error(
                                         f"Error parsing tool call arguments: {tool_args}"

@@ -97,7 +97,7 @@ youtube-transcript-api==1.2.4
 pytube==15.0.0
 
 pydub
-ddgs==9.11.2
+ddgs
 
 azure-ai-documentintelligence==1.0.2
 azure-identity==1.25.2
@@ -123,6 +123,7 @@ boto3==1.42.62
 pymilvus==2.6.9
 qdrant-client==1.17.0
 playwright==1.58.0 # Caution: version must match docker-compose.playwright.yaml - Update the docker-compose.yaml if necessary
+json_repair==0.35.0
 elasticsearch==9.3.0
 pinecone==6.0.2
 oracledb==3.4.2
