@@ -51,6 +51,8 @@
 	let codeEditor;
 	let boilerplate = `import os
 import requests
+import ast
+import operator
 from datetime import datetime
 from pydantic import BaseModel, Field
 
@@ -106,10 +108,19 @@ class Tools:
         Calculate the result of an equation.
         """
 
-        # Avoid using eval in production code
-        # https://nedbatchelder.com/blog/201206/eval_really_is_dangerous.html
         try:
-            result = eval(equation)
+            def eval_node(node):
+                if isinstance(node, ast.Constant):  # <number>
+                    return node.value
+                elif isinstance(node, ast.BinOp): # <left> <operator> <right>
+                    operators = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.Pow: operator.pow, ast.BitXor: operator.xor, ast.Mod: operator.mod}
+                    return operators[type(node.op)](eval_node(node.left), eval_node(node.right))
+                elif isinstance(node, ast.UnaryOp): # <operator> <operand> e.g., -1
+                    operators = {ast.UAdd: operator.pos, ast.USub: operator.neg}
+                    return operators[type(node.op)](eval_node(node.operand))
+                else:
+                    raise TypeError(node)
+            result = eval_node(ast.parse(equation, mode='eval').body)
             return f"{equation} = {result}"
         except Exception as e:
             print(e)
