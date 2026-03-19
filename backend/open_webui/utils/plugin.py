@@ -419,12 +419,19 @@ def install_frontmatter_requirements(requirements: str):
     if requirements:
         try:
             req_list = [req.strip() for req in requirements.split(",")]
+            # 🛡️ Sentinel: Prevent Argument Injection
+            req_list = [req for req in req_list if req and not req.startswith("-")]
+            if not req_list:
+                log.info("No valid requirements found after filtering.")
+                return
+
             log.info(f"Installing requirements: {' '.join(req_list)}")
             subprocess.check_call(
                 [sys.executable, "-m", "pip", "install"]
                 + PIP_OPTIONS
-                + req_list
                 + PIP_PACKAGE_INDEX_OPTIONS
+                + ["--"]
+                + req_list
             )
         except Exception as e:
             log.error(f"Error installing packages: {' '.join(req_list)}")
