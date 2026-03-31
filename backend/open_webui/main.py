@@ -2616,7 +2616,10 @@ async def serve_cache_file(
 ):
     file_path = os.path.abspath(os.path.join(CACHE_DIR, path))
     # prevent path traversal
-    if not file_path.startswith(os.path.abspath(CACHE_DIR)):
+    cache_dir_path = os.path.abspath(CACHE_DIR)
+    if not cache_dir_path.endswith(os.sep):
+        cache_dir_path += os.sep
+    if not file_path.startswith(cache_dir_path):
         raise HTTPException(status_code=404, detail="File not found")
     if not os.path.isfile(file_path):
         raise HTTPException(status_code=404, detail="File not found")
