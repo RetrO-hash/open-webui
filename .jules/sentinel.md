@@ -1,0 +1,4 @@
+## 2024-05-18 - Path Traversal bypass with startswith
+**Vulnerability:** When checking if a path is inside a specific directory, `startswith` was used like `file_path.startswith(base_dir)`. This allows bypassing the check if the requested file path starts with the base directory's prefix, but continues as a valid sibling directory name (e.g., base_dir is `/cache`, but requested path resolves to `/cache_bypass/file.txt`).
+**Learning:** `os.path.abspath` or `os.path.realpath` with `startswith()` on a directory path without a trailing separator creates a bypass vulnerability for path validation.
+**Prevention:** Always append `os.sep` to the base directory path before checking with `startswith`, for example: `file_path.startswith(os.path.abspath(base_dir) + os.sep)`. Alternatively, use `os.path.commonpath([base_dir, file_path]) == base_dir`.
