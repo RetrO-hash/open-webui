@@ -1,0 +1,4 @@
+## 2024-05-18 - Path Traversal Bypass via Partial Directory Name Match
+**Vulnerability:** Path traversal checks in `serve_cache_file` and audio transcriptions used `startswith()` on absolute paths, allowing an attacker to bypass the directory restriction by accessing a directory with a partially matched name (e.g., `/cache_bypass` starting with `/cache`).
+**Learning:** String-based path validation is prone to partial matching bypasses. Python's `os.path.commonpath` or appending `os.sep` to the target directory provides a more robust defense against directory traversal.
+**Prevention:** Always use `os.path.commonpath([base_dir, file_path]) == base_dir` or robust path resolution functions when enforcing directory containment, avoiding naive string operations like `startswith()`.
