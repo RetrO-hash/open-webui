@@ -1,0 +1,4 @@
+## 2025-02-14 - Directory Path Traversal Bypass via `startswith()`
+**Vulnerability:** A critical path traversal bypass was discovered where `os.path.abspath(file_path).startswith(os.path.abspath(directory))` was used to verify a path.
+**Learning:** String-based `startswith()` checks are vulnerable to partial folder name matching. For example, if the directory is `/cache`, a malicious path like `/cache_bypass/secret.txt` will incorrectly pass the validation check, allowing attackers to write or read files in unintended, parallel directories, leading to potential Remote Code Execution (RCE) via arbitrary file write (e.g. in `audio.py`).
+**Prevention:** Instead of string matching, use `os.path.commonpath([base_dir, target_dir]) == base_dir` to ensure the path is strictly evaluated as directory components.
