@@ -1206,8 +1206,10 @@ def transcription(
         os.makedirs(file_dir, exist_ok=True)
         file_path = f"{file_dir}/{filename}"
 
-        # Defense-in-depth: ensure resolved path stays within intended directory
-        if not os.path.realpath(file_path).startswith(os.path.realpath(file_dir)):
+        # Defense-in-depth: ensure resolved path stays within intended directory using commonpath to prevent bypasses
+        resolved_dir = os.path.realpath(file_dir)
+        resolved_path = os.path.realpath(file_path)
+        if os.path.commonpath([resolved_dir, resolved_path]) != resolved_dir:
             raise ValueError("Invalid file path detected")
 
         with open(file_path, "wb") as f:
