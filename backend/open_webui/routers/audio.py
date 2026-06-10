@@ -1207,7 +1207,9 @@ def transcription(
         file_path = f"{file_dir}/{filename}"
 
         # Defense-in-depth: ensure resolved path stays within intended directory
-        if not os.path.realpath(file_path).startswith(os.path.realpath(file_dir)):
+        base_dir = os.path.realpath(file_dir)
+        target_path = os.path.realpath(file_path)
+        if os.path.commonpath([base_dir, target_path]) != base_dir:
             raise ValueError("Invalid file path detected")
 
         with open(file_path, "wb") as f:
