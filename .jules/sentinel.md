@@ -1,0 +1,4 @@
+## 2024-05-24 - Path Traversal in `/cache/{path:path}`
+**Vulnerability:** A path traversal vulnerability existed in the `/cache/{path:path}` endpoint in `backend/open_webui/main.py`. The use of `startswith()` for validation (`if not file_path.startswith(os.path.abspath(CACHE_DIR)):`) was insufficient to prevent access outside the cache directory when paths like `/cache_bypass/secret.txt` were used, as `/app/cache_bypass/` shares the same prefix `/app/cache`.
+**Learning:** `startswith()` string comparison is not secure for path validation because it can falsely approve sub-directories sharing the same prefix as the target directory string (e.g., `/var/www/html` and `/var/www/html_secrets`).
+**Prevention:** Always use `os.path.commonpath([base_dir, target_path]) == base_dir` (or ensure `os.sep` is appended to the base directory path) when validating that a target file resides within an expected base directory in Python.
