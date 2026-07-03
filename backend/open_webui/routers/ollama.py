@@ -12,7 +12,7 @@ import time
 from datetime import datetime
 
 from typing import Optional, Union
-from urllib.parse import urlparse
+from urllib.parse import urlparse, unquote
 import aiohttp
 from aiocache import cached
 import requests
@@ -1691,6 +1691,8 @@ def parse_huggingface_url(hf_url):
 
         # Extract the desired output
         model_file = path_components[-1]
+        model_file = unquote(model_file)
+        model_file = os.path.basename(model_file)
 
         return model_file
     except ValueError:
